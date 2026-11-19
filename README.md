@@ -8,14 +8,14 @@ by the ArtCraft Team. It bundles the Rust editor as WebAssembly inside a local A
 with Android file import/export and touch-adapted controls. It is not affiliated with or endorsed
 by upstream.
 
-**EffectCraft v0.22.0 · Android 0.2.5 alpha · Android 10+**
+**Source build · EffectCraft v0.24.1 · Android 0.2.6 alpha · Android 10+**
 
-Release names use **0.22.0-android.0.2.5-alpha**: the first part is the upstream EffectCraft version;
+Release names use **0.24.1-android.0.2.6-alpha**: the first part is the upstream EffectCraft version;
 the suffix identifies this fork's Android alpha version.
 
 ## Download and install
 
-**[Android release and APK download](https://github.com/itsnold/effectcraft/releases/tag/v0.22.0-android.0.2.5-alpha)**
+**[Latest published APK · EffectCraft v0.22.0 / Android 0.2.5 alpha](https://github.com/itsnold/effectcraft/releases/tag/v0.22.0-android.0.2.5-alpha)**
 
 [Direct APK](https://github.com/itsnold/effectcraft/releases/download/v0.22.0-android.0.2.5-alpha/EffectCraft-0.22.0-android.0.2.5-alpha.apk)
 · [SHA256SUMS.txt](https://github.com/itsnold/effectcraft/releases/download/v0.22.0-android.0.2.5-alpha/SHA256SUMS.txt)
@@ -57,7 +57,7 @@ are not promised.
 ## What you can do
 
 - Build compositions with text, shapes, images, video, solids and nested compositions.
-- Animate properties with keyframes and easing; use EffectCraft's 308 built-in effects and
+- Animate properties with keyframes and easing; use EffectCraft's built-in effects and
   compositing tools.
 - Browse the full File, Edit, Composition, Layer, Effect, Animation, View, Window and Help menus.
 - Use phone-friendly selection actions, frame-accurate timing, **Box select**, **Trim** and Undo/Redo.
@@ -111,7 +111,7 @@ UI scale, builds and troubleshooting.
 - [Android build workflow](https://github.com/itsnold/effectcraft/actions/workflows/android.yml):
   browser/touch regressions, JVM tests, Android lint, APK checks and the full Rust quality gate.
 - [Release signing and acceptance checklist](docs/android-release.md).
-- [Upstream engine documentation and desktop downloads](https://github.com/storytold/effectcraft/tree/v0.22.0).
+- [Upstream engine documentation and desktop downloads](https://github.com/storytold/effectcraft/tree/v0.24.1).
 
 The active Android source and this README live on the **`android`** branch. Development debug APKs
 remain separate from the signed public APKs under Releases.

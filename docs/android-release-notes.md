@@ -1,47 +1,26 @@
-# EffectCraft 0.22.0 — Android 0.2.5-alpha
+# EffectCraft 0.24.1 — Android 0.2.6-alpha
 
-Update to the **unofficial Android fork**, based on EffectCraft v0.22.0.
-This is the Android-compatible EffectCraft editor, not an official ArtCraft Android release.
+This Android alpha uses [EffectCraft v0.24.1](https://github.com/storytold/effectcraft/releases/tag/v0.24.1).
 
 ## What's changed
 
-- Stylus input now shares the on-screen Shift/Alt/Ctrl modifiers and Scroll, Box select and Trim
-  modes. Auto keeps immediate, precise tip drags; hover targets controls without selecting.
-- Barrel-button context clicks, plus a one-shot **Options** shortcut for pens without a side button
-  and for finger users. No feature requires owning a stylus.
-- Canvas touches starting during pen contact are suppressed until lifted; app switching, rotation
-  and lost capture release the pen state. This is not hardware palm rejection.
-- Regression coverage for pen selection, Shift multi-select, Project/effect drops and undo on phones
-  and tablets, alongside the existing touch checks and the 4096-pixel WebGL fallback.
-
-This update also retains the Android 0.2.4 improvements:
-
-- A consistent dark mobile style, clearer selected/focus states and labelled timing fields.
-- Responsive bottom sheets on phones and centred dialogs on tablets; background interaction is
-  blocked while a sheet is open, with keyboard focus containment and Back/Escape dismissal.
-- Direct, swipeable shortcut bar: no extra **Tools** tap for Undo/Redo, scale, frame steps or modifiers.
-- Upstream v0.22.0 engine/editor update, retaining Android layouts, touch controls, storage and the
-  adapter-aware 4096-pixel WebGL fallback. New upstream features are not all device-validated.
-- Unified timeline box selection can span the layer list and keyframe area, with phone row heights
-  and horizontal edge scrolling retained.
-- Hold and drag Project items, Effects & Presets entries, and supported Media Browser files; a
-  quick swipe still scrolls. Box select also works from empty Project list space.
-- On phones the Project, Effects and Media Browser panels can share the screen with the Composition
-  viewer, so a drag has a visible drop target. Hide or resize the preview when more room is needed.
-- Upstream preview/cache, compositing, file-format and editing improvements. Android remains a
-  WebView/WASM build; native out-of-process effect helpers are not available on Android.
-- Browsable File/Edit/Composition/Layer/Effect/Animation/View/Window/Help menus on phones.
-- Selection actions, precise frame timing, keyframe easing, touch trimming and box selection.
+- The editor includes the upstream releases through v0.24.1, including improvements to .aep import
+  reporting and Orientation expressions.
+- The Shift modifier enables upstream timeline snapping from the keyboard or Android shortcut bar.
+  Dragging near an edge still scrolls time during layer edits and marquee selection, and a phone
+  marquee uses the taller property rows.
+- The Android build includes phone navigation, touch and pen editing, Android file pickers and
+  local project storage.
 
 ## Install and back up first
 
-Download `EffectCraft-0.22.0-android.0.2.5-alpha.apk` and allow installation from your browser/file manager.
+Download `EffectCraft-0.24.1-android.0.2.6-alpha.apk` and allow installation from your browser/file manager.
 Check its SHA-256 against `SHA256SUMS.txt`. Requires Android 10+, OpenGL ES 3 and a recent Android
 System WebView. This is not a Play Store release.
 
 This APK is a **non-debuggable release build**, signed with the fork's permanent release key.
 It is not the debug-signed APK from Actions. The package remains `io.github.itsnold.ecdroid`,
-version code **16**. It retains the certificate used for previous public APKs, so Android can
+version code **17**. It retains the certificate used for previous public APKs, so Android can
 accept it as an in-place update without uninstalling. Keep external project/media backups anyway.
 
 Signing certificate SHA-256 (not the APK checksum):

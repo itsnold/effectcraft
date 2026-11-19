@@ -458,6 +458,34 @@ fn cti_snaps_to_the_nearest_candidate() {
     assert!(c.contains(&comp.duration.seconds()) && c.contains(&0.0));
 }
 
+/// A dragged layer's own In / Out points are no snap targets; moved, neither are its markers
+/// (#1828).
+#[test]
+fn bar_drags_dont_snap_to_their_own_layer() {
+    let mut app = app();
+    let bx = app.session.active_comp().unwrap().layers.iter().find(|l| l.name == "Box").unwrap().id.0;
+    app.session.execute("layer.addMarker", json!({"layers": [bx], "time": 1.0})).unwrap();
+    let comp = app.session.active_comp().unwrap().clone();
+    let rows = build_rows(&app, &comp);
+    let all = snap_targets(&comp, &rows, &[], false);
+    let trimmed = snap_targets(&comp, &rows, &[bx], false);
+    let moved = snap_targets(&comp, &rows, &[bx], true);
+    assert_eq!(trimmed.len(), all.len() - 2, "trimming drops only the layer's In and Out");
+    assert!(trimmed.contains(&1.0) && !moved.contains(&1.0), "moving drops the layer's marker: {moved:?}");
+}
+
+/// Shift snaps a bar drag's nearest end to a target within 8 px of the pointer; farther away, or
+/// without Shift, the bar moves by the whole frames the pointer covered (#1828).
+#[test]
+fn bar_drags_snap_their_ends_with_shift() {
+    let (pps, fd, ends) = (100.0, 0.1, [2.0, 6.0]);
+    assert_eq!(bar_drag_frames(95.0, pps, fd, &ends, &[3.0], true), 10, "5 px short of 2 → 3 s snaps");
+    assert_eq!(bar_drag_frames(95.0, pps, fd, &ends, &[3.0], false), 9, "no snap without Shift");
+    assert_eq!(bar_drag_frames(88.0, pps, fd, &ends, &[3.0], true), 8, "12 px away lets go");
+    assert_eq!(bar_drag_frames(104.0, pps, fd, &ends, &[3.0, 7.06], true), 11, "the target nearest the pointer wins");
+    assert_eq!(bar_drag_frames(5.0, 0.0, 0.0, &ends, &[0.0], true), i64::MAX, "zero zoom saturates, no panic");
+}
+
 /// Every string drawn by one frame of `draw`.
 fn drawn_text(mut draw: impl FnMut(&mut egui::Ui)) -> Vec<String> {
     fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
@@ -973,15 +1001,18 @@ fn every_icon_only_header_has_a_hover_text() {
 
 #[test]
 fn scrolling_a_key_box_cannot_move_its_anchor_into_the_layer_list() {
-    let tm = TMap { x0: 200.0, start: 2.0, pps: 100.0 };
-    let key_start = pos2(250.0, 90.0);
-    assert_eq!(box_anchor(key_start, &tm, 0.0, 200.0), pos2(200.0, 90.0));
-    let outline_start = pos2(100.0, 90.0);
-    assert_eq!(box_anchor(outline_start, &tm, 0.0, 200.0), outline_start, "scrolling time cannot move an outline anchor");
-    assert_eq!(box_anchor(key_start, &tm, 3.0, 200.0), pos2(350.0, 90.0));
-    assert_eq!(box_anchor(key_start, &tm, f64::NAN, 200.0), key_start);
-    let extreme = TMap { pps: f64::MAX, ..tm };
-    assert!(box_anchor(key_start, &extreme, 3.0, 200.0).is_finite());
+    let tm = TMap { x0: 200.0, start: 0.0, pps: 100.0 };
+    let before = marquee::View { tm, top: 0.0, graph_x0: 200.0, graph_on: false, rh: 32.0, phone: true };
+    let after = marquee::View { tm: TMap { start: 2.0, ..tm }, ..before };
+    let end = pos2(350.0, 110.0);
+    let key_start = marquee::Anchor::press(&before, 0.0, pos2(250.0, 90.0));
+    let (_, selection) = key_start.selection(&after, 0.0, end);
+    assert!(!selection.outline, "only a pointer over the outline selects layers");
+    assert_eq!(selection.keys.min, pos2(50.0, 90.0), "the key box retains the pressed time");
+    let outline_start = marquee::Anchor::press(&before, 0.0, pos2(100.0, 90.0));
+    let (paint, selection) = outline_start.selection(&after, 0.0, end);
+    assert!(selection.outline);
+    assert_eq!(paint.min, pos2(100.0, 90.0), "scrolling time cannot move an outline anchor");
 }
 
 /// One box spans the outline and the time graph (#3056): rows it crosses are selected on both
@@ -1005,44 +1036,43 @@ fn a_box_over_both_columns_selects_the_rows_it_crosses_and_the_keys_inside() {
         rows.push(Row { layer: LayerId(*id), depth: 1, kind: RowKind::Prop { uid: uid(*id) } });
     }
     // Rows are 20 pt and 400 pt wide: the outline is left of x 200, a key at 0 s sits at x 205.
-    let hit_rows: Vec<(Rect, Row)> =
-        rows.iter().enumerate().map(|(i, r)| (Rect::from_min_size(pos2(0.0, 20.0 * i as f32), vec2(400.0, 20.0)), r.clone())).collect();
     let tm = TMap { x0: 205.0, start: 0.0, pps: 100.0 };
-    let go = |br: Rect| box_targets(comp, &rows, &hit_rows, &tm, 0.0, 20.0, false, 200.0, false, br);
+    let view = marquee::View { tm, top: 0.0, graph_x0: 200.0, graph_on: false, rh: 20.0, phone: false };
+    // Press at `from` with the rows scrolled by `s0`, release at `to` scrolled by `s1`.
+    let drag = |from: Pos2, s0: f32, to: Pos2, s1: f32| {
+        let (paint, sel) = marquee::Anchor::press(&view, s0, from).selection(&view, s1, to);
+        marquee::targets(comp, &rows, &view, s1, paint, &sel)
+    };
+    let go = |from: Pos2, to: Pos2| drag(from, 0.0, to, 0.0);
     let keyed = |ks: &[effectcraft_engine::KeyRef]| ks.iter().map(|k| k.layer.0).collect::<Vec<_>>();
     // From the outline across the boundary: layer A's row (y 0..20) and B's row, and their keys.
-    let (ls, ks) = go(Rect::from_min_max(pos2(10.0, 5.0), pos2(260.0, 65.0)));
+    let (ls, ks) = go(pos2(10.0, 5.0), pos2(260.0, 65.0));
     assert_eq!(ls, [layers[0], layers[1]]);
     assert_eq!(keyed(&ks), [layers[0], layers[1]]);
-    // The same box dragged the other way is the same rectangle: the same rows, the same keys.
-    let (ls, ks) = go(Rect::from_two_pos(pos2(260.0, 65.0), pos2(10.0, 5.0)));
+    // The same box dragged the other way: the same rows, the same keys.
+    let (ls, ks) = go(pos2(260.0, 65.0), pos2(10.0, 5.0));
     assert_eq!((ls, keyed(&ks)), (vec![layers[0], layers[1]], vec![layers[0], layers[1]]));
     // Only over the outline: rows, no keys; only over the graph: keys, and the rows crossed.
-    let (ls, ks) = go(Rect::from_min_max(pos2(10.0, 5.0), pos2(150.0, 65.0)));
+    let (ls, ks) = go(pos2(10.0, 5.0), pos2(150.0, 65.0));
     assert_eq!((ls.len(), ks.len()), (2, 0), "a key under the outline isn't touched");
     // Kept inside the time graph: keys only, no rows (a marquee over empty track area).
-    let (ls, ks) = go(Rect::from_min_max(pos2(204.0, 5.0), pos2(260.0, 65.0)));
+    let (ls, ks) = go(pos2(204.0, 5.0), pos2(260.0, 65.0));
     assert_eq!((ls.len(), keyed(&ks)), (0, vec![layers[0], layers[1]]));
     // A locked layer is not selected as a row (the engine drops its keys in keys.select).
-    let (ls, _) = go(Rect::from_min_max(pos2(10.0, 5.0), pos2(260.0, 119.0)));
+    let (ls, _) = go(pos2(10.0, 5.0), pos2(260.0, 119.0));
+    assert_eq!(ls, [layers[0], layers[1]]);
+    // Scrolled 20 pt mid-drag: the pressed corner stays on layer A's row (#2859), so A is still
+    // selected; a screen-fixed anchor would start the box below A and select only B.
+    let (ls, _) = drag(pos2(10.0, 5.0), 0.0, pos2(260.0, 45.0), 20.0);
     assert_eq!(ls, [layers[0], layers[1]]);
     // Phone value lines make property rows taller. One shared box must use that same layout
     // for layer intersections and for key glyphs, including after horizontal time scrolling.
-    let mut y = 0.0;
-    let phone_rows: Vec<(Rect, Row)> = rows
-        .iter()
-        .map(|row| {
-            let height = row_height(row, 32.0, true);
-            let rect = Rect::from_min_size(pos2(0.0, y), vec2(400.0, height));
-            y += height;
-            (rect, row.clone())
-        })
-        .collect();
-    let mixed = Rect::from_min_max(pos2(10.0, 90.0), pos2(260.0, 138.0));
-    let (ls, ks) = box_targets(comp, &rows, &phone_rows, &tm, 0.0, 32.0, true, 200.0, false, mixed);
+    let phone = marquee::View { phone: true, rh: 32.0, ..view };
+    let (paint, selection) = marquee::Anchor::press(&phone, 0.0, pos2(10.0, 90.0)).selection(&phone, 0.0, pos2(260.0, 138.0));
+    let (ls, ks) = marquee::targets(comp, &rows, &phone, 0.0, paint, &selection);
     assert_eq!((ls, keyed(&ks)), (vec![layers[1]], vec![layers[1]]), "a phone box crosses both columns");
-    let scrolled = TMap { start: 0.02, ..tm };
-    let around_key = Rect::from_min_max(pos2(202.0, 135.0), pos2(204.0, 137.0));
-    let (ls, ks) = box_targets(comp, &rows, &phone_rows, &scrolled, 0.0, 32.0, true, 200.0, false, around_key);
+    let scrolled = marquee::View { tm: TMap { start: 0.02, ..tm }, ..phone };
+    let (paint, selection) = marquee::Anchor::press(&phone, 0.0, pos2(204.0, 135.0)).selection(&scrolled, 0.0, pos2(204.0, 137.0));
+    let (ls, ks) = marquee::targets(comp, &rows, &scrolled, 0.0, paint, &selection);
     assert_eq!((ls.len(), keyed(&ks)), (0, vec![layers[1]]), "phone key selection follows its row and the scrolled time map");
 }
