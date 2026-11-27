@@ -8,9 +8,9 @@ by the ArtCraft Team. It bundles the Rust editor as WebAssembly inside a local A
 with Android file import/export and touch-adapted controls. It is not affiliated with or endorsed
 by upstream.
 
-**Source build · EffectCraft v0.24.1 · Android 0.2.6 alpha · Android 10+**
+**Source build · EffectCraft v0.25.1 · Android 0.2.7 alpha · Android 10+**
 
-Release names use **0.24.1-android.0.2.6-alpha**: the first part is the upstream EffectCraft version;
+Release names use **0.25.1-android.0.2.7-alpha**: the first part is the upstream EffectCraft version;
 the suffix identifies this fork's Android alpha version.
 
 ## Download and install
@@ -111,7 +111,7 @@ UI scale, builds and troubleshooting.
 - [Android build workflow](https://github.com/itsnold/effectcraft/actions/workflows/android.yml):
   browser/touch regressions, JVM tests, Android lint, APK checks and the full Rust quality gate.
 - [Release signing and acceptance checklist](docs/android-release.md).
-- [Upstream engine documentation and desktop downloads](https://github.com/storytold/effectcraft/tree/v0.24.1).
+- [Upstream engine documentation and desktop downloads](https://github.com/storytold/effectcraft/tree/v0.25.1).
 
 The active Android source and this README live on the **`android`** branch. Development debug APKs
 remain separate from the signed public APKs under Releases.

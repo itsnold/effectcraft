@@ -1,11 +1,13 @@
-# EffectCraft 0.24.1 — Android 0.2.6-alpha
+# EffectCraft 0.25.1 — Android 0.2.7-alpha
 
-This Android alpha uses [EffectCraft v0.24.1](https://github.com/storytold/effectcraft/releases/tag/v0.24.1).
+This Android alpha uses [EffectCraft v0.25.1](https://github.com/storytold/effectcraft/releases/tag/v0.25.1).
 
 ## What's changed
 
-- The editor includes the upstream releases through v0.24.1, including improvements to .aep import
-  reporting and Orientation expressions.
+- Upstream improves `.aep` import speed and compatibility, moves media decoding to the shared Craft
+  libraries and reworks how the editor budgets its caches.
+- The Graph Editor follows the active theme and draws curves through every keyframe. Effect Controls
+  can lock to a layer, and numeric fields accept arithmetic such as `960/2`.
 - The Shift modifier enables upstream timeline snapping from the keyboard or Android shortcut bar.
   Dragging near an edge still scrolls time during layer edits and marquee selection, and a phone
   marquee uses the taller property rows.
@@ -14,13 +16,13 @@ This Android alpha uses [EffectCraft v0.24.1](https://github.com/storytold/effec
 
 ## Install and back up first
 
-Download `EffectCraft-0.24.1-android.0.2.6-alpha.apk` and allow installation from your browser/file manager.
+Download `EffectCraft-0.25.1-android.0.2.7-alpha.apk` and allow installation from your browser/file manager.
 Check its SHA-256 against `SHA256SUMS.txt`. Requires Android 10+, OpenGL ES 3 and a recent Android
 System WebView. This is not a Play Store release.
 
 This APK is a **non-debuggable release build**, signed with the fork's permanent release key.
 It is not the debug-signed APK from Actions. The package remains `io.github.itsnold.ecdroid`,
-version code **17**. It retains the certificate used for previous public APKs, so Android can
+version code **18**. It retains the certificate used for previous public APKs, so Android can
 accept it as an in-place update without uninstalling. Keep external project/media backups anyway.
 
 Signing certificate SHA-256 (not the APK checksum):
@@ -44,10 +46,9 @@ Physical-stylus behavior and release-signed device acceptance of this candidate 
 
 ## Compatibility and validation
 
-The maintainer reports that the current Android development build works. A device-model,
-Android-version and WebView-version matrix has **not yet been recorded**, so this is an early
-community alpha, not a certification of every phone or tablet. There is no measured RAM/chipset
-minimum. Begin with short 720p projects and back up project files and source media externally.
+A device-model, Android-version and WebView-version matrix has **not yet been recorded** for this
+candidate. There is no measured RAM/chipset minimum. Begin with short 720p projects and back up
+project files and source media externally.
 
 The updated build must pass APK/browser validation, the full Rust quality gate and
 signature/non-debuggable checks before publication. Results will be linked on this release.

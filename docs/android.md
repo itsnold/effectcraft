@@ -7,8 +7,8 @@ services; the editing engine and codecs are unchanged Rust.
 
 ## Requirements and installation
 
-- The source builds **0.24.1-android.0.2.6-alpha** (version code **17**) from
-  upstream **EffectCraft v0.24.1** (`582344dd4ef462362c02e56e3094de7af01847ab`).
+- The source builds **0.25.1-android.0.2.7-alpha** (version code **18**) from
+  upstream **EffectCraft v0.25.1** (`f5ce0dc56803a47ea9e483f400ab1c24426caa50`).
   The timeline integrates upstream Shift snapping and marquee selection with Android edge
   scrolling and phone row heights.
 - The latest [published APK](https://github.com/itsnold/effectcraft/releases/tag/v0.22.0-android.0.2.5-alpha)
@@ -242,14 +242,14 @@ including workers, fonts and licences. No native ABI library is needed: the same
 ARM64 and x86_64 devices with a compatible WebView.
 
 GitHub Actions builds from source on `android` pushes and manual dispatch. It verifies the workspace
-and lockfile target **0.24.1**, then runs the full upstream Rust gate separately (using nextest for
+and lockfile target **0.25.1**, then runs the full upstream Rust gate separately (using nextest for
 the dev-profile gate), Node gesture/browser-host tests, JVM export tests, the WASM build, Android lint
 and APK assembly. A headless browser test checks the Android-mode UI. It uploads the testing APK
 and checksum only after that job's checks pass. The separate Rust gate can expose existing upstream
 failures; inspect **both** jobs before distributing an artifact.
 The Rust gate checks out the upstream-pinned canonical font fixtures for Japanese settings and IME
 tests; these external test fixtures are not added to the APK or this repository.
-The APK check also verifies package ID, version **0.24.1-android.0.2.6-alpha** / code **17**, launcher name and icon.
+The APK check also verifies package ID, version **0.25.1-android.0.2.7-alpha** / code **18**, launcher name and icon.
 The upstream release is merged in full, including its CI changes; Android publishing stays separate.
 Touch regressions include real-finger box selection and both-end trim/extend with one-step undo,
 on phone and tablet layouts, repeated under the synthetic 4096-pixel WebGL limit.
