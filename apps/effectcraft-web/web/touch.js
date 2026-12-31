@@ -618,15 +618,35 @@ export function showTouchSheet(message, title = "Editor", error = false) {
 
 // WebView's DownloadManager cannot download blob: URLs. Catch the editor's download anchors,
 // then transfer bounded chunks to app-private temporary storage and ACTION_CREATE_DOCUMENT.
+const base64Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+let base64Pairs;
+function encodeAndroidChunk(bytes) {
+  if (typeof bytes.toBase64 === "function") return bytes.toBase64();
+  // Older WebViews: each 24-bit group produces two pairs of Base64 characters.
+  base64Pairs ??= Array.from({ length: 4096 }, (_, i) => base64Alphabet[i >> 6] + base64Alphabet[i & 63]);
+  const parts = [];
+  let block = "";
+  let i = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const bits = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    block += base64Pairs[bits >> 12] + base64Pairs[bits & 4095];
+    if (block.length === 8192) {
+      parts.push(block);
+      block = "";
+    }
+  }
+  parts.push(block);
+  if (i < bytes.length) parts.push(btoa(String.fromCharCode(...bytes.subarray(i))));
+  return parts.join("");
+}
+
 export async function transferAndroidBlob(bridge, name, data) {
   const check = (error) => { if (error) throw new Error(error); };
   try {
     check(bridge.begin(name || "export.bin", data.type || "application/octet-stream", data.size));
     for (let offset = 0; offset < data.size; offset += 192 * 1024) {
       const bytes = new Uint8Array(await data.slice(offset, offset + 192 * 1024).arrayBuffer());
-      let raw = "";
-      for (const byte of bytes) raw += String.fromCharCode(byte);
-      check(bridge.chunk(btoa(raw)));
+      check(bridge.chunk(encodeAndroidChunk(bytes)));
     }
     check(bridge.finish());
   } catch (error) { bridge.abort(); throw error; }

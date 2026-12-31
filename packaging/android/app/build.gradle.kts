@@ -7,8 +7,8 @@ android {
         applicationId = "io.github.itsnold.ecdroid"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.25.1-android.0.2.7-alpha"
+        versionCode = 19
+        versionName = "0.27.0-android.0.2.8-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {

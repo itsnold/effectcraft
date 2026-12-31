@@ -1,28 +1,22 @@
-# EffectCraft 0.25.1 — Android 0.2.7-alpha
+# EffectCraft 0.27.0 — Android 0.2.8-alpha
 
-This Android alpha uses [EffectCraft v0.25.1](https://github.com/storytold/effectcraft/releases/tag/v0.25.1).
+This Android alpha uses [EffectCraft v0.27.0](https://github.com/storytold/effectcraft/releases/tag/v0.27.0).
 
 ## What's changed
 
-- Upstream improves `.aep` import speed and compatibility, moves media decoding to the shared Craft
-  libraries and reworks how the editor budgets its caches.
-- The Graph Editor follows the active theme and draws curves through every keyframe. Effect Controls
-  can lock to a layer, and numeric fields accept arithmetic such as `960/2`.
-- The Shift modifier enables upstream timeline snapping from the keyboard or Android shortcut bar.
-  Dragging near an edge still scrolls time during layer edits and marquee selection, and a phone
-  marquee uses the taller property rows.
-- The Android build includes phone navigation, touch and pen editing, Android file pickers and
-  local project storage.
+- Updated the editor to EffectCraft v0.27.0, including its revised dock, timeline and download controls.
+- Android exports use the WebView's built-in Base64 encoder when available. Older WebViews encode
+  in small batches. Both paths keep the same chunk limit and preserve the original bytes.
 
 ## Install and back up first
 
-Download `EffectCraft-0.25.1-android.0.2.7-alpha.apk` and allow installation from your browser/file manager.
+Download `EffectCraft-0.27.0-android.0.2.8-alpha.apk` and allow installation from your browser/file manager.
 Check its SHA-256 against `SHA256SUMS.txt`. Requires Android 10+, OpenGL ES 3 and a recent Android
 System WebView. This is not a Play Store release.
 
 This APK is a **non-debuggable release build**, signed with the fork's permanent release key.
 It is not the debug-signed APK from Actions. The package remains `io.github.itsnold.ecdroid`,
-version code **18**. It retains the certificate used for previous public APKs, so Android can
+version code **19**. It retains the certificate used for previous public APKs, so Android can
 accept it as an in-place update without uninstalling. Keep external project/media backups anyway.
 
 Signing certificate SHA-256 (not the APK checksum):

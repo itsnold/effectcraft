@@ -152,6 +152,28 @@ await transferAndroidBlob(bridge, "render.mp4", blob);
 assert.equal(chunks.length, 3, "large exports are chunked");
 assert.deepEqual(Buffer.concat(chunks), Buffer.from(payload));
 assert(finished && !aborted);
+// Exercise both WebView generations, including tails on either side of Base64 triplets.
+const original = Object.getOwnPropertyDescriptor(Uint8Array.prototype, "toBase64");
+let nativeCalls = 0;
+try {
+  for (const native of [false, true]) {
+    Object.defineProperty(Uint8Array.prototype, "toBase64", {
+      configurable: true,
+      value: native ? function () { nativeCalls++; return Buffer.from(this).toString("base64"); } : undefined,
+    });
+    for (const size of [0, 1, 2, 8193, 196608, 196609, 196610]) {
+      chunks = []; finished = false;
+      await transferAndroidBlob({ ...bridge, begin: () => "" }, "test", blob.slice(0, size));
+      assert(finished && !aborted);
+      assert.equal(chunks.length, Math.ceil(size / 196608));
+      assert.deepEqual(Buffer.concat(chunks), Buffer.from(payload.subarray(0, size)));
+    }
+  }
+  assert.equal(nativeCalls, 8);
+} finally {
+  if (original) Object.defineProperty(Uint8Array.prototype, "toBase64", original);
+  else delete Uint8Array.prototype.toBase64;
+}
 chunks = []; finished = false;
 await assert.rejects(transferAndroidBlob({ ...bridge, chunk: () => "disk full" }, "render.mp4", blob), /disk full/);
 assert(aborted && !finished, "failed transfer aborts, never reports success");
