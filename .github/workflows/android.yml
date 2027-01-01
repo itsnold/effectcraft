@@ -208,4 +208,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "Build, signing and Rust checks: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> docs/android-release-notes.md
-          gh release create v0.27.0-android.0.2.8-alpha candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk candidate/SHA256SUMS.txt --target 0c2c597dc29a9e8602e91cb8fa6f3908ccfe3a05 --title "EffectCraft 0.27.0 — Android 0.2.8 alpha" --notes-file docs/android-release-notes.md --prerelease
+          gh release create v0.27.0-android.0.2.8-alpha candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk candidate/SHA256SUMS.txt --target 8d2ecbbd8cbb48bc640c4cc68c7a4725ec663480 --title "EffectCraft 0.27.0 — Android 0.2.8 alpha" --notes-file docs/android-release-notes.md --prerelease
