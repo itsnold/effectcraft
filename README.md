@@ -15,12 +15,12 @@ the suffix identifies this fork's Android alpha version.
 
 ## Download and install
 
-**[Latest published APK · EffectCraft v0.22.0 / Android 0.2.5 alpha](https://github.com/itsnold/effectcraft/releases/tag/v0.22.0-android.0.2.5-alpha)**
+**[Latest published APK · EffectCraft v0.27.0 / Android 0.2.8 alpha](https://github.com/itsnold/effectcraft/releases/tag/v0.27.0-android.0.2.8-alpha)**
 
-[Direct APK](https://github.com/itsnold/effectcraft/releases/download/v0.22.0-android.0.2.5-alpha/EffectCraft-0.22.0-android.0.2.5-alpha.apk)
-· [SHA256SUMS.txt](https://github.com/itsnold/effectcraft/releases/download/v0.22.0-android.0.2.5-alpha/SHA256SUMS.txt)
+[Direct APK](https://github.com/itsnold/effectcraft/releases/download/v0.27.0-android.0.2.8-alpha/EffectCraft-0.27.0-android.0.2.8-alpha.apk)
+· [SHA256SUMS.txt](https://github.com/itsnold/effectcraft/releases/download/v0.27.0-android.0.2.8-alpha/SHA256SUMS.txt)
 
-1. Open the release above and download **`EffectCraft-0.22.0-android.0.2.5-alpha.apk`** from **Assets**.
+1. Open the release above and download **`EffectCraft-0.27.0-android.0.2.8-alpha.apk`** from **Assets**.
 2. Allow installation from your browser or file manager when Android asks, then install the APK.
 3. Open **EffectCraft**. The editor is bundled in the APK; normal editing does not require a server
    or an internet connection.
