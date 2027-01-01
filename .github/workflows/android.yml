@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    branches: [android]
+    branches: [release-effectcraft-0.2.8]
   workflow_dispatch:
     inputs:
       release_candidate:
@@ -136,7 +136,7 @@ jobs:
       - name: Assemble unsigned release candidate
         run: gradle -p packaging/android :app:assembleRelease :app:lintRelease --stacktrace
       - uses: actions/upload-artifact@v4
-        if: inputs.release_candidate == true
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-effectcraft-0.2.8'
         with:
           name: android-unsigned-candidate
           path: packaging/android/app/build/outputs/apk/release/app-release-unsigned.apk
@@ -160,8 +160,8 @@ jobs:
           if-no-files-found: ignore
 
   release-candidate:
-    name: Sign and draft public alpha
-    if: inputs.release_candidate == true
+    name: Sign and publish Android 0.2.8 alpha
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release-effectcraft-0.2.8'
     needs: [apk, rust-gate]
     runs-on: ubuntu-24.04
     permissions:
@@ -196,14 +196,16 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/zipalign" -p -f 4 candidate/app-release-unsigned.apk candidate/aligned.apk
           "$tools/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk candidate/aligned.apk
-          "$tools/apksigner" verify --verbose --print-certs candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk
+          "$tools/apksigner" verify --verbose --print-certs candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk | tee candidate/signature.txt
+          grep -iF 'Signer #1 certificate SHA-256 digest: cd144e25c7f81c264c2e47035c4bc4f69f3520540957809b77d2ab3d4c232098' candidate/signature.txt
           "$tools/aapt" dump badging candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk > candidate/badging.txt
           grep -F "versionCode='19' versionName='0.27.0-android.0.2.8-alpha'" candidate/badging.txt
           if grep -q 'application-debuggable' candidate/badging.txt; then echo 'Refusing debuggable release'; exit 1; fi
           cd candidate
           sha256sum EffectCraft-0.27.0-android.0.2.8-alpha.apk > SHA256SUMS.txt
-      - name: Create draft only; publish after device acceptance
+      - name: Publish the requested Android alpha after verification
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.27.0-android.0.2.8-alpha candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk candidate/SHA256SUMS.txt --target "$GITHUB_SHA" --title "EffectCraft 0.27.0 — Android 0.2.8 alpha" --notes-file docs/android-release-notes.md --draft --prerelease
+          echo "Build, signing and Rust checks: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> docs/android-release-notes.md
+          gh release create v0.27.0-android.0.2.8-alpha candidate/EffectCraft-0.27.0-android.0.2.8-alpha.apk candidate/SHA256SUMS.txt --target 0c2c597dc29a9e8602e91cb8fa6f3908ccfe3a05 --title "EffectCraft 0.27.0 — Android 0.2.8 alpha" --notes-file docs/android-release-notes.md --prerelease
