@@ -2,6 +2,7 @@
 use effectcraft_engine::Session;
 use effectcraft_ui_egui::control::{self, ControlRequest, Outcome};
 use effectcraft_ui_egui::dock::PanelKind;
+use effectcraft_ui_egui::framework::install_headless;
 use effectcraft_ui_egui::{EffectcraftApp, state::UiState};
 use egui::{pos2, vec2};
 use egui_kittest::Harness;
@@ -19,7 +20,7 @@ fn set(app: &mut EffectcraftApp, value: Value) -> Value {
 fn phone_panels_do_not_replace_dock_or_column_preferences() {
     let mut session = Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
-    let mut h = Harness::builder().with_size(vec2(390.0, 676.0)).build_eframe(|_| EffectcraftApp::new(session));
+    let mut h = Harness::builder().with_size(vec2(390.0, 676.0)).with_context_setup(install_headless).build_eframe(|_| EffectcraftApp::new(session));
     h.run_steps(3);
     let original = serde_json::to_value(&h.state().ui).unwrap();
     for panel in ["Timeline", "Project", "EffectsPresets", "EffectControls", "Composition"] {
@@ -76,7 +77,7 @@ fn phone_preview_switch_and_landscape_do_not_change_the_dock() {
     for size in [vec2(390.0, 676.0), vec2(844.0, 222.0), vec2(390.0, 300.0)] {
         let mut s = Session::default();
         s.execute("comp.new", json!({"width": 64, "height": 36, "duration": 2})).unwrap();
-        let mut h = Harness::builder().with_size(size).build_eframe(|_| EffectcraftApp::new(s));
+        let mut h = Harness::builder().with_size(size).with_context_setup(install_headless).build_eframe(|_| EffectcraftApp::new(s));
         let original = serde_json::to_value(&h.state().ui.dock).unwrap();
         for panel in ["Timeline", "Properties", "EffectControls", "Project", "EffectsPresets", "MediaBrowser"] {
             set(h.state_mut(), json!({"phonePanel": panel, "phonePreview": true}));
@@ -109,7 +110,7 @@ fn phone_position_numbers_stay_visible_and_register_for_touch_scrubbing() {
     let mut app = EffectcraftApp::new(s);
     app.ui.phone_panel = Some(PanelKind::Timeline);
     app.ui.timeline.apply_reveal(&[layer], vec!["position".into()]);
-    let mut h = Harness::builder().with_size(vec2(390.0, 676.0)).build_eframe(|_| app);
+    let mut h = Harness::builder().with_size(vec2(390.0, 676.0)).with_context_setup(install_headless).build_eframe(|_| app);
     h.run_steps(4);
     let ruler = h.state().auto.find("timeline.ruler").unwrap().rect;
     let targets = effectcraft_ui_egui::touch_targets::current(&h.ctx);
