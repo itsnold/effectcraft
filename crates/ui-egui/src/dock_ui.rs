@@ -1019,7 +1019,7 @@ mod phone_tests {
     #[test]
     fn split_geometry_is_bounded_at_extreme_sizes_and_fractions() {
         for size in [vec2(0.0, 0.0), vec2(100.0, 40.0), vec2(390.0, 300.0), vec2(390.0, 676.0), vec2(844.0, 222.0)] {
-            let body = Rect::from_min_size(pos2(4.0, 68.0), size);
+            let body = Rect::from_min_size(egui::pos2(4.0, 68.0), size);
             for fraction in [-f32::MAX, 0.0, 0.34, 1.0, f32::MAX] {
                 if let Some((preview, divider, editor)) = phone_split(body, fraction) {
                     for rect in [preview, divider, editor] {
